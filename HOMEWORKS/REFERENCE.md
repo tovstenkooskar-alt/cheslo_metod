@@ -1,31 +1,21 @@
-# Домашние задания: соответствие с примером
+# Домашние задания
 
-В [репозитории-примере](https://github.com/evkkiis/chisl_method) и в этом проекте нумерация не всегда совпадает. Здесь номера в первом столбце относятся к примеру. Для отличающихся задач, кроме ДЗ №1, есть отдельные файлы `reference.py`.
+В таблице сравнивается нумерация с [репозиторием-примером](https://github.com/evkkiis/chisl_method). Решения и результаты запуска находятся в соответствующих папках этого проекта.
 
-| № в примере | Тема | Где смотреть в этом проекте |
+| № | Тема и решение | Материал для сверки |
 | --- | --- | --- |
-| [1](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-01/README.md) | Погрешности: три расчёта | [ДЗ №1](homework-01/README.md): три задачи, код и вывод. |
-| [2](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-02/README.md) | Устойчивость вычислений | [Основное решение](homework-02/homework.py) и [отдельные случаи](homework-02/reference.py). |
-| [3](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-03/README.md) | Погрешности, округление и суммирование | [Решение задач примера №3](homework-03/reference.py). В примере не показан пункт 9. |
-| [4](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-04/README.md) | Массивы NumPy | [Готовое решение в нашем ДЗ №3](homework-03/homework.py). |
-| [5](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-05/README.md) | Векторизация и агрегаты | [Отдельное решение](homework-05/reference.py). Исходное профилирование поиска и вычисления квадратов оставлено. Пункт 8 в примере не показан. |
-| [6](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-06/README.md) | Половинное деление | [Готовое решение](homework-06/homework.py). |
-| [7](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-07/README.md) | Ньютон и секущие | [Основное решение](homework-07/homework.py). [График первой функции](homework-07/reference.py). |
-| [8](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-08/README.md) | Метод Гаусса | [Основное решение](homework-08/homework.py) и [дополнительные системы](homework-08/reference.py). |
-| [9](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-09/README.md) | Метод Якоби | [Основное решение](homework-09/homework.py) и [график двух критериев сходимости](homework-09/reference.py). |
-| [10](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-10/README.md) | Интерполяция | [Готовое решение](homework-10/homework.py). |
-| [11](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-11/README.md) | Метод наименьших квадратов | [Готовое решение](homework-11/homework.py). |
+| 1 | [Абсолютная и относительная погрешность](homework-01/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-01/README.md) |
+| 2 | [Устойчивость вычислений](homework-02/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-02/README.md) |
+| 3 | [Погрешности, округление и суммирование](homework-03/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-03/README.md) |
+| 4 | [Массивы NumPy](homework-04/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-04/README.md) |
+| 5 | [Векторизация и агрегаты](homework-05/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-05/README.md) |
+| 6 | [Метод половинного деления](homework-06/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-06/README.md) |
+| 7 | [Ньютон и секущие](homework-07/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-07/README.md) |
+| 8 | [Метод Гаусса](homework-08/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-08/README.md) |
+| 9 | [Метод Якоби](homework-09/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-09/README.md) |
+| 10 | [Интерполяция](homework-10/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-10/README.md) |
+| 11 | [Метод наименьших квадратов](homework-11/) | [Задание из примера](https://github.com/evkkiis/chisl_method/blob/main/HOMEWORKS/homework-11/README.md) |
 
-В примере для ДЗ №2 не показан пункт 12, в ДЗ №3 последняя задача подписана как №12, хотя в коде указано №13, а в ДЗ №4 дважды указан пункт 2. Повторы не вынесены в отдельные решения.
+В примере для №2 не показан пункт 12, для №3 — пункт 9 (последний блок подписан как 12, но в коде это 13), а для №5 не показан пункт 8. В №4 повторён заголовок пункта 2; это не отдельное упражнение.
 
-## Запуск
-
-Выполняй команды из корня проекта. Для расчётов с массивами и построения графиков нужны NumPy и Matplotlib; для некоторых исходных работ также нужен mpmath.
-
-```powershell
-python -m pip install numpy matplotlib mpmath
-python HOMEWORKS/homework-01/homework.py
-python HOMEWORKS/homework-05/reference.py
-```
-
-[К главной странице проекта](../README.md)
+[На главную](../README.md)

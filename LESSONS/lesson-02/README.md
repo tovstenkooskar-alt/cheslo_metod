@@ -1,7 +1,11 @@
-# Абсолютная и относительная погрешность
+# Устойчивость вычислений
 
-[Условие](https://github.com/yaroslavrychikin-crypto/chisl-metod/blob/main/2.md) · [К списку работ](../../README.md)
+[Условие](https://github.com/yaroslavrychikin-crypto/chisl-metod/blob/main/3.md) · [К списку работ](../../README.md)
 
-[laboratory(05.11.26).py](laboratory%2805.11.26%29.py) · [Вывод программы](laboratory%2805.11.26%29.txt)
+[laboratory_part2_05.11.26).py](laboratory_part2_05.11.26%29.py) · [Вывод программы](laboratory_part2_05.11.26%29.txt)
 
-Для π абсолютная ошибка около 0.00159. При сложении десятых сравнил наивный цикл с math.fsum.
+Для больших x разность корней теряет точность. Умножение на сопряжённое позволяет заменить её на 1/(√(x + 1) + √x).
+
+## Вывод в консоли
+
+![Вывод программы](output.png)

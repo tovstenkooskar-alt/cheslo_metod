@@ -23,7 +23,9 @@ arr = []
 for i in range(1000000):
     arr.append(0.1)
 
-approx3 = sum(arr)
+approx3 = 0.0
+for value in arr:
+    approx3 += value
 exact3 = math.fsum(arr)
 print("Абсолютная ошибка:", abs(exact3 - approx3))
 print("Относительная ошибка:", relative_error(approx3, exact3))

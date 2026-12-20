@@ -1,37 +1,54 @@
 # Численные методы
 
-Товстенко Оскар Александрович · 9/2-РПО-25/1 · 2 курс
+Практики и домашние работы на Python: от погрешностей и массивов NumPy до решения систем уравнений и аппроксимации. В папках есть код и результаты запуска.
 
-[Теория и условия заданий](THEORY/theory-rep.md)
+[Теория и условия от преподавателя](THEORY/theory-rep.md) · [Сопоставление домашних заданий с примером](HOMEWORKS/REFERENCE.md)
 
-[Сопоставление домашних заданий с примером](HOMEWORKS/REFERENCE.md)
+## Практические работы
 
-| Часть | Тема | Практика | Домашняя работа |
-| --- | --- | --- | --- |
-| 1 | Градиентный спуск и прогноз | [Практика 1](LESSONS/lesson-01/) | — |
-| 2 | Абсолютная и относительная погрешность | [Практика 2](LESSONS/lesson-02/) | [ДЗ 1](HOMEWORKS/homework-01/) |
-| 3 | Устойчивость вычислений | [Практика 3](LESSONS/lesson-03/) | [ДЗ 2](HOMEWORKS/homework-02/) |
-| 4 | Массивы NumPy | [Практика 4](LESSONS/lesson-04/) | [ДЗ 3](HOMEWORKS/homework-03/) |
-| 5 | Циклы и NumPy | [Практика 5](LESSONS/lesson-05/) | [ДЗ 4](HOMEWORKS/homework-04/) |
-| 6 | Время и память | [Практика 6](LESSONS/lesson-06/) | [ДЗ 5](HOMEWORKS/homework-05/) |
-| 7 | Преобразования на плоскости | [Практика 7](LESSONS/lesson-07/) | — |
-| 8 | Метод половинного деления | [Практика 8](LESSONS/lesson-08/) | [ДЗ 6](HOMEWORKS/homework-06/) |
-| 9 | Ньютон и секущие | [Практика 9](LESSONS/lesson-09/) | [ДЗ 7](HOMEWORKS/homework-07/) |
-| 10 | Метод Гаусса | [Практика 10](LESSONS/lesson-10/) | [ДЗ 8](HOMEWORKS/homework-08/) |
-| 11 | Метод Якоби | [Практика 11](LESSONS/lesson-11/) | [ДЗ 9](HOMEWORKS/homework-09/) |
-| 12 | Интерполяция | [Практика 12](LESSONS/lesson-12/) | [ДЗ 10](HOMEWORKS/homework-10/) |
-| 13 | Метод наименьших квадратов | [Практика 13](LESSONS/lesson-13/) | [ДЗ 11](HOMEWORKS/homework-11/) |
-| 14 | Численное дифференцирование | [Практика 14](LESSONS/lesson-14/) | — |
-| 15 | Прямоугольники и трапеции | [Практика 15](LESSONS/lesson-15/) | — |
+| № | Тема |
+| --- | --- |
+| 1 | [Абсолютная и относительная погрешность](LESSONS/lesson-01/) |
+| 2 | [Устойчивость вычислений](LESSONS/lesson-02/) |
+| 3 | [Массивы NumPy](LESSONS/lesson-03/) |
+| 4 | [Циклы и NumPy](LESSONS/lesson-04/) |
+| 5 | [Время и память](LESSONS/lesson-05/) |
+| 6 | [Преобразования на плоскости](LESSONS/lesson-06/) |
+| 7 | [Метод половинного деления](LESSONS/lesson-07/) |
+| 8 | [Ньютон и секущие](LESSONS/lesson-08/) |
+| 9 | [Метод Гаусса](LESSONS/lesson-09/) |
+| 10 | [Метод Якоби](LESSONS/lesson-10/) |
+| 11 | [Интерполяция](LESSONS/lesson-11/) |
+| 12 | [Метод наименьших квадратов](LESSONS/lesson-12/) |
+
+## Домашние работы
+
+| № | Тема |
+| --- | --- |
+| 1 | [Абсолютная и относительная погрешность](HOMEWORKS/homework-01/) |
+| 2 | [Устойчивость вычислений](HOMEWORKS/homework-02/) |
+| 3 | [Погрешности, округление и суммирование](HOMEWORKS/homework-03/) |
+| 4 | [Массивы NumPy](HOMEWORKS/homework-04/) |
+| 5 | [Векторизация и агрегаты](HOMEWORKS/homework-05/) |
+| 6 | [Метод половинного деления](HOMEWORKS/homework-06/) |
+| 7 | [Ньютон и секущие](HOMEWORKS/homework-07/) |
+| 8 | [Метод Гаусса](HOMEWORKS/homework-08/) |
+| 9 | [Метод Якоби](HOMEWORKS/homework-09/) |
+| 10 | [Интерполяция](HOMEWORKS/homework-10/) |
+| 11 | [Метод наименьших квадратов](HOMEWORKS/homework-11/) |
+
+## Дополнительные практики
+
+- [Градиентный спуск и прогноз](LESSONS/lesson-00/)
+- [Численное дифференцирование](LESSONS/lesson-13/)
+- [Прямоугольники и трапеции](LESSONS/lesson-14/)
+- [Дополнительные замеры времени и памяти](EXTRA/profiling/)
 
 ## Запуск
 
-Для Python нужны NumPy, Matplotlib и mpmath. Пример запуска из корня репозитория
+В PowerShell из корня проекта:
 
 ```powershell
-python -m pip install numpy matplotlib mpmath
-cd HOMEWORKS/homework-06
-python homework.py
+py -m pip install numpy matplotlib mpmath
+py .\HOMEWORKS\homework-01\homework.py
 ```
-
-Графики сохраняются в текущей папке. Время выполнения зависит от компьютера.

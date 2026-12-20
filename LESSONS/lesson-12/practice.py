@@ -2,61 +2,68 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def linear_interp(x, y, t):
-    i = np.clip(np.searchsorted(x, t)-1, 0, len(x)-2)
-    return y[i]+(y[i+1]-y[i])*(t-x[i])/(x[i+1]-x[i])
+def least_squares_linear(x, y, w):
+    sx = sum(w*x)
+    sy = sum(w*y)
+    a = (sum(w)*sum(w*x*y)-sx*sy)/(sum(w)*sum(w*x*x)-sx*sx)
+    b = (sy-a*sx)/sum(w)
+    return a, b
 
 
-def lagrange(x, y, t):
-    result = 0
-    for i in range(len(x)):
-        term = y[i]
-        for j in range(len(x)):
-            if i != j:
-                term = term*(t-x[j])/(x[i]-x[j])
-        result += term
-    return result
+def metrics(y, pred):
+    r = y-pred
+    return 1-sum(r*r)/sum((y-y.mean())**2), np.sqrt(np.mean(r*r))
 
 
-def compare(x, y, points, f, name):
-    s = np.linspace(x[0], x[-1], 500)
-    print("Узлы", x, y)
-    print("x, точное, линейная, ошибка, Лагранж, ошибка")
-    for t in points:
-        a = linear_interp(x, y, t)
-        b = lagrange(x, y, t)
-        print(t, f(t), a, abs(a-f(t)), b, abs(b-f(t)))
-    assert np.allclose(linear_interp(x, y, s), np.interp(s, x, y))
-    assert np.allclose(lagrange(x, y, x), y)
-    if f:
-        plt.plot(s, f(s), "k--", label="Точное")
-        ea = max(abs(linear_interp(x,y,s)-f(s)))
-        eb = max(abs(lagrange(x,y,s)-f(s)))
-        print("Максимумы ошибок и отношение", ea, eb, ea/eb)
-    else:
-        plt.scatter(12, 23.1, marker="*", label="Измерение")
-        for fn in [linear_interp, lagrange]:
-            v = fn(x, y, 12)
-            print(fn.__name__, round(v,1), abs(v-23.1), abs(v-23.1)/23.1*100)
-            plt.scatter(12, v)
-    plt.plot(s, linear_interp(x,y,s), label="Линейная")
-    plt.plot(s, lagrange(x,y,s), label="Лагранж")
-    plt.scatter(x, y, color="black", label="Узлы")
-    plt.legend()
-    plt.savefig(name+".png")
-    plt.close()
+def lines(x, y, cases, true, name):
+    fig, ax = plt.subplots(1,3,figsize=(14,4))
+    t = np.linspace(0,10)
+    ax[0].plot(t,true[0]*t+true[1],"k--",label="Истина")
+    keep = cases[1][1] > 0
+    ax[0].scatter(x[keep],y[keep])
+    ax[0].scatter(x[~keep],y[~keep],marker="x",label="выброс")
+    print("Метод, a, b, R², RMSE")
+    for i, (title, w) in enumerate(cases,1):
+        a,b = least_squares_linear(x,y,w)
+        assert np.allclose([a,b], np.polyfit(x,y,1,w=np.sqrt(w)))
+        pred = a*x+b
+        keep = w > 0
+        print(title,a,b,*metrics(y[keep],pred[keep]))
+        ax[0].plot(t,a*t+b,label=title)
+        ax[i].scatter(x[keep],(y-pred)[keep])
+        ax[i].axhline(0,color="black")
+        ax[i].set_title("Остатки. "+title)
+    ax[0].legend()
+    fig.savefig(name+".png")
+    plt.close(fig)
 
-compare(np.arange(5), np.array([1,2.718,7.389,20.086,54.598]), np.arange(0.5,4), np.exp, "exp")
-s = np.linspace(-1,1,500)
-fig, axes = plt.subplots(2,2,figsize=(10,7))
-for n, ax in zip([4,8,12,16], axes.flat):
-    x = np.linspace(-1,1,n+1)
-    y = 1/(1+25*x*x)
-    ref = 1/(1+25*s*s)
-    p = lagrange(x,y,s)
-    print(n, len(x), max(abs(p-ref)))
-    ax.plot(s,ref,label="Точное")
-    ax.plot(s,p,label=f"n={n}")
-    ax.scatter(x,y)
-    ax.legend()
-fig.savefig("runge.png")
+
+def polys(x,y,n,show):
+    t = np.linspace(x.min(),x.max(),300)
+    fig, ax = plt.subplots(2,2,figsize=(11,7))
+    ax = ax.flat
+    ax[0].scatter(x,y)
+    print("Степень, коэффициенты, R², RMSE, прогноз при x=4")
+    for d in range(1,n+1):
+        p = np.poly1d(np.polyfit(x,y,d))
+        print(d,p.c,*metrics(y,p(x)),p(4))
+        ax[0].plot(t,p(t),label=str(d))
+        if d in show:
+            a = ax[show.index(d)+1]
+            a.scatter(x,y-p(x))
+            a.axhline(0,color="black")
+            a.set_title(f"Остатки, степень {d}")
+    ax[0].legend()
+    fig.tight_layout()
+    fig.savefig("polys.png")
+    plt.close(fig)
+
+rng = np.random.default_rng(0)
+x = rng.uniform(0,10,30)
+y = 3*x+2+rng.normal(0,1.5,30)
+y[14] += 20
+lines(x,y,[("С выбросом", np.ones(30)), ("Без выброса", (np.arange(30)!=14).astype(float))], (3,2), "outlier")
+rng = np.random.default_rng(1)
+x = rng.uniform(-5,5,40)
+y = 0.5*x*x+x+3+rng.normal(size=40)
+polys(x,y,3,[1,2,3])

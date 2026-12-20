@@ -7,7 +7,7 @@ def rotation(angle):
     return np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
 
 
-t = np.arange(7)*np.pi/3
+t = np.pi/2 + np.arange(7)*np.pi/3
 p = np.array([np.cos(t), np.sin(t)])
 fig, ax = plt.subplots(1, 2, figsize=(11, 5))
 for name, pts in [("Исходный", p), ("Поворот", rotation(45) @ p), ("Отражение", p[::-1])]:

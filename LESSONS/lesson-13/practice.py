@@ -2,67 +2,74 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def least_squares_linear(x, y, w):
-    sx = sum(w*x)
-    sy = sum(w*y)
-    a = (sum(w)*sum(w*x*y)-sx*sy)/(sum(w)*sum(w*x*x)-sx*sx)
-    b = (sy-a*sx)/sum(w)
-    return a, b
+def diff(y, h):
+    right = (y[1:]-y[:-1])/h
+    central = (y[2:]-y[:-2])/(2*h)
+    second = (y[2:]-2*y[1:-1]+y[:-2])/h**2
+    return right, central, second
 
 
-def metrics(y, pred):
-    r = y-pred
-    return 1-sum(r*r)/sum((y-y.mean())**2), np.sqrt(np.mean(r*r))
+def mae(a,b):
+    return np.mean(abs(a-b))
 
 
-def lines(x, y, cases, true, name):
-    fig, ax = plt.subplots(1,3,figsize=(14,4))
-    t = np.linspace(0,10)
-    ax[0].plot(t,true[0]*t+true[1],"k--",label="Истина")
-    ax[0].scatter(x[:10],y[:10])
-    ax[0].scatter(x[10:],y[10:],marker="x")
-    print("Метод, a, b, R², RMSE")
-    for i, (title, w) in enumerate(cases,1):
-        a,b = least_squares_linear(x,y,w)
-        assert np.allclose([a,b], np.polyfit(x,y,1,w=np.sqrt(w)))
-        pred = a*x+b
-        keep = w > 0
-        print(title,a,b,*metrics(y[keep],pred[keep]))
-        ax[0].plot(t,a*t+b,label=title)
-        ax[i].scatter(x[keep],(y-pred)[keep])
-        ax[i].axhline(0,color="black")
-        ax[i].set_title("Остатки. "+title)
-    ax[0].legend()
-    fig.savefig(name+".png")
-    plt.close(fig)
+steps = np.array([0.2,0.1,0.05,0.025])
+errors = []
+for h in steps:
+    t = np.arange(0,np.pi,h)
+    d, c, _ = diff(np.sin(t), h)
+    v = np.cos(t)
+    errors.append([mae(d,v[:-1]), mae(d,v[1:]), mae(c,v[1:-1])])
+    print("Шаг, правая, левая, центральная", h, *errors[-1])
+print("Уменьшение", np.array(errors[1])/errors[2])
+for label, e in zip(["Правая","Левая","Центральная"], np.array(errors).T):
+    print(label, "порядок", np.polyfit(np.log(steps),np.log(e),1)[0])
+    plt.loglog(steps,e,"o-",label=label)
+plt.legend()
+plt.xlabel("Шаг")
+plt.ylabel("Средняя ошибка")
+plt.savefig("steps.png")
+plt.close()
 
+h = 0.25
+t = np.arange(0,4.01,h)
+s = 3*t*t-2*t+5
+v = 6*t-2
+noise = s+np.random.default_rng(42).normal(0,0.05,len(t))
+smooth = np.convolve(noise,np.ones(3)/3,mode="valid")
+fig, ax = plt.subplots(3,1,figsize=(9,9))
+ax[1].plot(t,v,label="Точная")
+ax[2].axhline(6,label="Точное")
+for name, y, cut in [("Без шума",s,0), ("Шум",noise,0), ("Среднее",smooth,1)]:
+    x = t[cut:len(t)-cut]
+    ref = 6*x-2
+    d,c,a = diff(y,h)
+    print(name, "Правая, левая, центральная, ускорение",
+          mae(d,ref[:-1]),mae(d,ref[1:]),mae(c,ref[1:-1]),mae(a,6))
+    ax[0].plot(x,y,".-",label=name)
+    ax[1].plot(x[1:-1],c,".-",label=name)
+    ax[2].plot(x[1:-1],a,".-",label=name)
+for plot, label in zip(ax,["Положение","Скорость","Ускорение"]):
+    plot.set_ylabel(label)
+    plot.legend()
+fig.tight_layout()
+fig.savefig("motion.png")
+plt.close()
 
-def polys(x,y,n,show):
-    t = np.linspace(x.min(),x.max(),300)
-    fig, ax = plt.subplots(2,2,figsize=(11,7))
-    ax = ax.flat
-    ax[0].scatter(x,y)
-    print("Степень, коэффициенты, R², RMSE, прогноз при x=4")
-    for d in range(1,n+1):
-        p = np.poly1d(np.polyfit(x,y,d))
-        print(d,p.c,*metrics(y,p(x)),p(4))
-        ax[0].plot(t,p(t),label=str(d))
-        if d in show:
-            a = ax[show.index(d)+1]
-            a.scatter(x,y-p(x))
-            a.axhline(0,color="black")
-            a.set_title(f"Остатки, степень {d}")
-    ax[0].legend()
-    fig.tight_layout()
-    fig.savefig("polys.png")
-    plt.close(fig)
-
-rng = np.random.default_rng(0)
-x = rng.uniform(0,10,30)
-y = 3*x+2+rng.normal(0,1.5,30)
-y[15] += 20
-lines(x,y,[("С выбросом", np.ones(30)), ("Без выброса", (np.arange(30)!=15).astype(float))], (3,2), "outlier")
-rng = np.random.default_rng(1)
-x = rng.uniform(-5,5,40)
-y = 0.5*x*x+x+3+rng.normal(size=40)
-polys(x,y,3,[1,2,3])
+t = np.arange(0,24,2)
+y = np.array([15.2,14.1,13.5,14.8,17.2,20.5,23.1,24,23.2,20.1,17.5,15.8])
+d,c,a = diff(y,2)
+print("Час, температура", np.column_stack((t,y)))
+print("Час, скорость, ускорение", np.column_stack((t[1:-1],c,a)))
+print("Максимум температуры", t[y.argmax()])
+print("Рост и спад по центральной", t[1:-1][c.argmax()], t[1:-1][c.argmin()])
+print("Смена знака ускорения после", t[1:-2][a[:-1]*a[1:] < 0])
+fig, ax = plt.subplots(2,1,figsize=(9,6))
+for x,z,name in [(t[:-1],d,"Правая"),(t[1:],d,"Левая"),(t[1:-1],c,"Центральная")]:
+    ax[0].plot(x,z,".-",label=name)
+ax[0].legend()
+ax[0].set_ylabel("°C/ч")
+ax[1].plot(t[1:-1],a,"o-")
+ax[1].axhline(0,color="black")
+ax[1].set(xlabel="Час",ylabel="°C/ч²")
+fig.savefig("temperature.png")

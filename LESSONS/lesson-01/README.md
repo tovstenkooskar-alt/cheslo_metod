@@ -1,7 +1,11 @@
-# Градиентный спуск и прогноз
+# Абсолютная и относительная погрешность
 
-[Условие](https://github.com/yaroslavrychikin-crypto/chisl-metod/blob/main/1.md) · [К списку работ](../../README.md)
+[Условие](https://github.com/yaroslavrychikin-crypto/chisl-metod/blob/main/2.md) · [К списку работ](../../README.md)
 
-[practice.py](practice.py) · [Вывод программы](practice.txt)
+[laboratory(05.11.26).py](laboratory%2805.11.26%29.py) · [Вывод программы](laboratory%2805.11.26%29.txt)
 
-При шаге 0.5 попал в минимум сразу. С шагом 0.01 за одну итерацию убирается только 2 % расстояния до минимума. По [данным за 1–4 января 1981 года](https://raw.githubusercontent.com/jbrownlee/Datasets/master/daily-min-temperatures.csv) среднее первых трёх дней равно 19.13 °C. На четвёртый день было 14.6 °C, прогноз завышен на 4.53 °C.
+Для π абсолютная ошибка около 0.00159. При сложении десятых сравнил наивный цикл с math.fsum.
+
+## Вывод в консоли
+
+![Вывод программы](output.png)

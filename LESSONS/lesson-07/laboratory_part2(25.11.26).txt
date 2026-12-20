@@ -46,7 +46,7 @@ k = 0.5, интервал [0, 2]: f(0) = 1.0000, f(2) = -1.4161, смена зн
  2.0 |   0.4501836109 |  32 |    9.676e-10 | ok
  5.0 |   0.1961642816 |  32 |    2.002e-09 | ok
 
-График «корень от k» сохранён: laboratory_25_11_26_root_vs_k.png
+График «корень от k» сохранён: C:\Users\tovst\AppData\Local\Temp\chm-final-run-sw5n_i52\LESSONS\lesson-07\laboratory_25_11_26_root_vs_k.png
 при k = 0.1 корень = 1.427552
 при k = 10  корень = 0.099505
 π/2 = 1.570796
@@ -59,7 +59,7 @@ x* = 1.029866529322259
    1e-06 |  22 |          21 |    1.661e-07
    1e-09 |  32 |          31 |    1.593e-10
    1e-12 |  42 |          41 |    3.308e-13
-График «итерации от ε» сохранён: laboratory_25_11_26_iters_vs_eps.png
+График «итерации от ε» сохранён: C:\Users\tovst\AppData\Local\Temp\chm-final-run-sw5n_i52\LESSONS\lesson-07\laboratory_25_11_26_iters_vs_eps.png
 
 k = 0: уравнение cos(x) = 0 на [0, 2]
 f(0) = 1.0000, f(2) = -0.4161

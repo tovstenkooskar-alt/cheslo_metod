@@ -1,53 +1,50 @@
 import numpy as np
+import matplotlib.pyplot as plt
 
 
-def gauss_solve(A, b, pivoting=True, eps=1e-12):
-    m = np.column_stack((A, b)).astype(float)
-    print(m)
-    n = len(b)
-    swaps = 0
-    for k in range(n):
-        if pivoting:
-            i = k + np.argmax(abs(m[k:, k]))
-            if i != k:
-                m[[i, k]] = m[[k, i]]
-                swaps += 1
-                print("Перестановка", i+1, k+1)
-        if abs(m[k, k]) < eps:
-            raise ValueError("Нулевой ведущий элемент")
-        for i in range(k+1, n):
-            factor = m[i, k]/m[k, k]
-            m[i, k:] -= factor*m[k, k:]
-        print("Шаг", k+1, m, sep="\n")
-    x = np.zeros(n)
-    for i in range(n-1, -1, -1):
-        x[i] = (m[i, -1] - m[i, i+1:n] @ x[i+1:])/m[i, i]
-    return x, swaps
+def radius(A):
+    B = np.eye(len(A))-A/A.diagonal()[:, None]
+    return max(abs(np.linalg.eigvals(B)))
 
 
-def check(A, b):
-    A = np.array(A, float)
-    print("Диагональ, сумма остальных")
-    for i, row in enumerate(abs(A)):
-        print(row[i], row.sum()-row[i])
-    rank = np.linalg.matrix_rank(A)
-    full = np.linalg.matrix_rank(np.column_stack((A, b)))
-    print("det, cond, ранги", np.linalg.det(A), np.linalg.cond(A), rank, full)
-    if rank < len(b):
-        print("Нет решений" if full > rank else "Бесконечно много решений")
-    for mode in [False, True]:
-        try:
-            x, swaps = gauss_solve(A, b, mode)
-        except ValueError as err:
-            print(err)
-            continue
-        ref = np.linalg.solve(A, b)
-        print("Выбор, решение, перестановки, совпадение, ошибка")
-        print(mode, x, swaps, np.allclose(x, ref), max(abs(x-ref)))
-        print("Проверка", A @ x, "невязка", A @ x-b)
+def jacobi(A, b, x0=None, eps=1e-10, max_iter=10000):
+    d = A.diagonal()
+    rest = A-np.diag(d)
+    x = np.zeros(len(b)) if x0 is None else x0.copy()
+    history = []
+    print("Диагональ и суммы остальных", np.column_stack((abs(d), abs(rest).sum(1))))
+    for k in range(max_iter):
+        y = (b-rest @ x)/d
+        residual = max(abs(A @ y-b))
+        history.append((residual, max(abs(y-x))))
+        x = y
+        if residual < eps or residual > 1e50:
+            break
+    print("Радиус, итерации, невязка, шаг, статус", radius(A), len(history), *history[-1],
+          "сошёлся" if residual < eps else "не сошёлся")
+    return x, np.array(history)[:, 0]
 
-check([[1,2,3,4], [2,3,4,1], [3,4,1,2], [4,1,2,3]], [30,25,24,27])
-for b in [[3,6], [3,7]]:
-    check([[1,2], [2,4]], b)
-for v in [2.000001, 2.000002]:
-    check([[1,1], [1,1.000001]], [2,v])
+for d in [10, 5, 3]:
+    A = np.array([[d,-1,2], [-1,d+1,-1], [2,-1,d]])
+    x, r = jacobi(A, np.array([6,25,-11]))
+    print(x, "Оценка", np.log(1e-10)/np.log(radius(A)))
+    plt.semilogy(r, label=f"d = {d}")
+plt.legend()
+plt.xlabel("Шаг")
+plt.ylabel("Невязка")
+plt.savefig("compare.png")
+plt.close()
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+for a in [0.5, 0.8, 0.9, 0.99, 1, 1.01, 1.1, 1.5]:
+    A = np.array([[1,a], [a,1]])
+    x, r = jacobi(A, np.ones(2), max_iter=200)
+    print(a, x, 1/(1+a))
+    if a in [0.99, 1.01]:
+        ax[1].semilogy(r, label=str(a))
+ax[1].legend()
+ax[1].set(xlabel="Шаг", ylabel="Невязка")
+a = np.linspace(0, 2, 101)
+ax[0].plot(a, a)
+ax[0].plot(1, 1, "ro")
+ax[0].set(xlabel="α", ylabel="ρ")
+fig.savefig("radius.png")

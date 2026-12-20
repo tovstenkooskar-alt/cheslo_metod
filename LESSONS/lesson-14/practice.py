@@ -2,74 +2,52 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def diff(y, h):
-    right = (y[1:]-y[:-1])/h
-    central = (y[2:]-y[:-2])/(2*h)
-    second = (y[2:]-2*y[1:-1]+y[:-2])/h**2
-    return right, central, second
+def trapezoid(y,h):
+    return h*(sum(y[1:-1])+(y[0]+y[-1])/2)
 
 
-def mae(a,b):
-    return np.mean(abs(a-b))
+print("Шаг, левые, правые, средние, трапеции")
+for name,f,exact in [("x",lambda x:x,2), ("x²",lambda x:x*x,8/3), ("exp",np.exp,np.exp(2)-1)]:
+    for h in [0.1,0.05]:
+        x = np.linspace(0,2,round(2/h)+1)
+        y = f(x)
+        s = np.array([h*sum(y[:-1]), h*sum(y[1:]), h*sum(f(x[:-1]+h/2)), trapezoid(y,h)])
+        err = abs(s-exact)
+        print(name,h,s,"Ошибки",err)
+        if h == 0.05:
+            print("Отношение", [a/b if b > 1e-14 else "-" for a,b in zip(prev,err)])
+        prev = err
 
-
-steps = np.array([0.2,0.1,0.05,0.025])
-errors = []
-for h in steps:
-    t = np.arange(0,np.pi,h)
-    d, c, _ = diff(np.sin(t), h)
-    v = np.cos(t)
-    errors.append([mae(d,v[:-1]), mae(d,v[1:]), mae(c,v[1:-1])])
-    print("Шаг, правая, левая, центральная", h, *errors[-1])
-print("Уменьшение", np.array(errors[1])/errors[2])
-for label, e in zip(["Правая","Левая","Центральная"], np.array(errors).T):
-    print(label, "порядок", np.polyfit(np.log(steps),np.log(e),1)[0])
-    plt.loglog(steps,e,"o-",label=label)
+rng = np.random.default_rng(7)
+t = np.arange(0,10.1,0.5)
+v = 3+2*np.sin(np.pi*t/5)
+plt.plot(t,v,label="Точная")
+for sigma in [0,0.2,1]:
+    y = v if sigma == 0 else v+rng.normal(0,sigma,len(t))
+    s = trapezoid(y,0.5)
+    print("Шум, путь, ошибка, оценка",sigma,s,abs(s-30),sigma*np.sqrt(20)*0.5)
+    if sigma:
+        smooth = np.convolve(np.pad(y,1,mode="edge"),np.ones(3)/3,mode="valid")
+        print("После сглаживания",trapezoid(smooth,0.5))
+        print("Время и скорость",np.column_stack((t,y)))
+        plt.plot(t,y,".-",label=f"Шум {sigma}")
+        plt.plot(t,smooth,"--",label=f"Среднее {sigma}")
 plt.legend()
-plt.xlabel("Шаг")
-plt.ylabel("Средняя ошибка")
-plt.savefig("steps.png")
+plt.xlabel("Время")
+plt.ylabel("Скорость")
+plt.savefig("speed.png")
 plt.close()
 
-h = 0.25
-t = np.arange(0,4.01,h)
-s = 3*t*t-2*t+5
-v = 6*t-2
-noise = s+np.random.default_rng(42).normal(0,0.05,len(t))
-smooth = np.convolve(noise,np.ones(3)/3,mode="valid")
-fig, ax = plt.subplots(3,1,figsize=(9,9))
-ax[1].plot(t,v,label="Точная")
-ax[2].axhline(6,label="Точное")
-for name, y, cut in [("Без шума",s,0), ("Шум",noise,0), ("Среднее",smooth,1)]:
-    x = t[cut:len(t)-cut]
-    ref = 6*x-2
-    d,c,a = diff(y,h)
-    print(name, "Правая, левая, центральная, ускорение",
-          mae(d,ref[:-1]),mae(d,ref[1:]),mae(c,ref[1:-1]),mae(a,6))
-    ax[0].plot(x,y,".-",label=name)
-    ax[1].plot(x[1:-1],c,".-",label=name)
-    ax[2].plot(x[1:-1],a,".-",label=name)
-for plot, label in zip(ax,["Положение","Скорость","Ускорение"]):
-    plot.set_ylabel(label)
-    plot.legend()
-fig.tight_layout()
-fig.savefig("motion.png")
-plt.close()
-
-t = np.arange(0,24,2)
-y = np.array([15.2,14.1,13.5,14.8,17.2,20.5,23.1,24,23.2,20.1,17.5,15.8])
-d,c,a = diff(y,2)
-print("Час, температура", np.column_stack((t,y)))
-print("Час, скорость, ускорение", np.column_stack((t[1:-1],c,a)))
-print("Максимум температуры", t[y.argmax()])
-print("Рост и спад по центральной", t[1:-1][c.argmax()], t[1:-1][c.argmin()])
-print("Смена знака ускорения после", t[1:-2][a[:-1]*a[1:] < 0])
-fig, ax = plt.subplots(2,1,figsize=(9,6))
-for x,z,name in [(t[:-1],d,"Правая"),(t[1:],d,"Левая"),(t[1:-1],c,"Центральная")]:
-    ax[0].plot(x,z,".-",label=name)
-ax[0].legend()
-ax[0].set_ylabel("°C/ч")
-ax[1].plot(t[1:-1],a,"o-")
-ax[1].axhline(0,color="black")
-ax[1].set(xlabel="Час",ylabel="°C/ч²")
-fig.savefig("temperature.png")
+t = np.arange(0,25,2)
+p = np.array([2,1.8,1.6,1.7,2.4,3.5,4.6,4.9,4.4,3.8,3.1,2.5,2.1])
+print("Левые, правые, трапеции",2*sum(p[:-1]),2*sum(p[1:]),trapezoid(p,2))
+print("Рост мощности",np.diff(p)/2)
+print("Пик",t[p.argmax()])
+plt.step(t,p,where="post",label="Левые")
+plt.step(t,p,where="pre",label="Правые")
+plt.plot(t,p,"o-",label="Трапеции")
+plt.fill_between(t,p,alpha=0.1)
+plt.legend()
+plt.xlabel("Час")
+plt.ylabel("кВт")
+plt.savefig("power.png")
