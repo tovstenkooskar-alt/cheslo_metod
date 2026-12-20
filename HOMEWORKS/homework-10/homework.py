@@ -32,12 +32,19 @@ def compare(x, y, points, f, name):
         plt.plot(s, f(s), "k--", label="Точное")
         ea = max(abs(linear_interp(x,y,s)-f(s)))
         eb = max(abs(lagrange(x,y,s)-f(s)))
-        print("Максимумы ошибок и отношение", ea, eb, ea/eb)
+        print(f"Максимумы на плотной сетке: {ea:.6g}, {eb:.6g}; отношение: {ea/eb:.2f}")
+        specified = np.asarray(points, dtype=float)
+        true = f(specified)
+        err_linear = np.max(np.abs(linear_interp(x, y, specified) - true))
+        err_lagrange = np.max(np.abs(lagrange(x, y, specified) - true))
+        ratio = f"{err_linear / err_lagrange:.2f}" if err_lagrange else "не определено"
+        print(f"Максимумы в заданных точках: {err_linear:.6g}, {err_lagrange:.6g}; отношение: {ratio}")
     else:
         plt.scatter(12, 23.1, marker="*", label="Измерение")
         for fn in [linear_interp, lagrange]:
             v = fn(x, y, 12)
-            print(fn.__name__, round(v,1), abs(v-23.1), abs(v-23.1)/23.1*100)
+            error = abs(v - 23.1)
+            print(f"{fn.__name__}: {v:.4f} °C, ошибка {error:.4f} °C ({100 * error / 23.1:.4f} %)")
             plt.scatter(12, v)
     plt.plot(s, linear_interp(x,y,s), label="Линейная")
     plt.plot(s, lagrange(x,y,s), label="Лагранж")
@@ -54,5 +61,8 @@ x = np.arange(0,24,2)
 y = np.array([15.2,14.1,13.5,14.8,17.2,20.5,23.1,24,23.2,20.1,17.5,15.8])
 x, y = x[x != 12], y[x != 12]
 compare(x, y, [], None, "temperature")
-for t in [3,7,13,19]:
-    print(t, linear_interp(x,y,t), lagrange(x,y,t))
+print("Час | Линейная | Лагранж | Разница")
+for t in [3, 7, 13, 19]:
+    linear = linear_interp(x, y, t)
+    polynomial = lagrange(x, y, t)
+    print(f"{t:3} | {linear:8.4f} | {polynomial:7.4f} | {abs(linear - polynomial):7.4f}")

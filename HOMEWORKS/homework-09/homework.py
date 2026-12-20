@@ -1,56 +1,99 @@
+"""ДЗ 09: два критерия остановки и графики шага метода Якоби."""
+from pathlib import Path
+
+import matplotlib
 import numpy as np
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
-def radius(A):
-    B = np.eye(len(A))-A/A.diagonal()[:, None]
-    return max(abs(np.linalg.eigvals(B)))
+def jacobi_metrics(a, b, start, tolerance, limit):
+    diagonal = np.diag(a)
+    if np.any(diagonal == 0):
+        raise ValueError("Нулевой элемент на диагонали")
+    off_diagonal = a - np.diag(diagonal)
+    x = np.array(start, dtype=float, copy=True)
+    records = [(np.linalg.norm(a @ x - b), np.nan)]
 
-
-def jacobi(A, b, x0=None, eps=1e-10, max_iter=10000):
-    d = A.diagonal()
-    rest = A-np.diag(d)
-    x = np.zeros(len(b)) if x0 is None else x0.copy()
-    history = []
-    print("Диагональ и суммы остальных", np.column_stack((abs(d), abs(rest).sum(1))))
-    for k in range(max_iter):
-        y = (b-rest @ x)/d
-        residual = max(abs(A @ y-b))
-        history.append((residual, max(abs(y-x))))
-        x = y
-        if residual < eps or residual > 1e50:
+    for _ in range(limit):
+        update = (b - off_diagonal @ x) / diagonal
+        residual = np.linalg.norm(a @ update - b)
+        step = np.linalg.norm(update - x)
+        records.append((residual, step))
+        x = update
+        if residual < tolerance and step < tolerance:
+            return x, np.asarray(records), True
+        if not np.isfinite(residual) or residual > 1e50:
             break
-    print("Радиус, итерации, невязка, шаг, статус", radius(A), len(history), *history[-1],
-          "сошёлся" if residual < eps else "не сошёлся")
-    return x, np.array(history)[:, 0]
+    return x, np.asarray(records), False
 
-for n in [20, 50]:
-    h = 1/(n+1)
-    t = np.arange(1, n+1)*h
-    A = (2*np.eye(n)-np.eye(n, k=1)-np.eye(n, k=-1))/h**2
-    exact = t*(1-t)/2
-    x, r = jacobi(A, np.ones(n), eps=1e-8, max_iter=20000)
-    print(n, "Ошибка", max(abs(x-exact)))
-    fig, ax = plt.subplots(1, 2, figsize=(10, 4))
-    ax[0].plot(t, exact, label="Точное")
-    ax[0].plot(t, x, ".", label="Якоби")
-    ax[0].legend()
-    ax[1].semilogy(r)
-    ax[1].set(xlabel="Шаг", ylabel="Невязка")
-    fig.savefig(f"grid{n}.png")
+
+def describe(a):
+    d = np.diag(a)
+    rest = a - np.diag(d)
+    strict = np.all(np.abs(d) > np.abs(rest).sum(axis=1))
+    radius = max(np.abs(np.linalg.eigvals(-rest / d[:, None])))
+    return strict, radius
+
+
+def trace_plot(axes, trace, label):
+    for axis, values, title in zip(axes, trace.T, ("Невязка", "Изменение решения")):
+        axis.semilogy(values, label=label)
+        axis.set(xlabel="Итерация", ylabel=title)
+        axis.grid(alpha=0.25)
+
+
+def main():
+    directory = Path(__file__).resolve().parent
+    print("Задача 1. Задача Пуассона на двух сетках")
+    for n in (20, 50):
+        h = 1 / (n + 1)
+        points = h * np.arange(1, n + 1)
+        a = (2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1)) / h**2
+        expected = points * (1 - points) / 2
+        x, trace, converged = jacobi_metrics(a, np.ones(n), np.zeros(n), 1e-8, 20000)
+        err = np.max(np.abs(x - expected))
+        _, radius = describe(a)
+        assert converged and err < 1e-8
+        print(f"n={n}: итерации {len(trace) - 1}; ρ = {radius:.6f}; ошибка {err:.3g}")
+        print(f"Невязка {trace[-1, 0]:.3g}; изменение решения {trace[-1, 1]:.3g}")
+
+        fig, axes = plt.subplots(1, 3, figsize=(12, 4), constrained_layout=True)
+        axes[0].plot(points, expected, label="Точное решение")
+        axes[0].scatter(points, x, s=12, label="Якоби")
+        axes[0].legend()
+        trace_plot(axes[1:], trace, f"n={n}")
+        fig.savefig(directory / f"grid{n}.png", dpi=150)
+        plt.close(fig)
+
+    print("\nЗадача 2. Перестановка строк и начальные приближения")
+    a = np.array([[1, 2, -3, 1], [4, -1, 1, 2], [2, 3, 1, -1], [1, -2, 3, 5]], dtype=float)
+    b = np.array([5, 0, 10, 3], dtype=float)
+    starts = [("нули", np.zeros(4)), ("единицы", np.ones(4)),
+              ("случайный", np.random.default_rng(0).normal(size=4))]
+    cases = [([0, 1, 2, 3], "Исходная", False),
+             ([1, 0, 3, 2], "Заданная перестановка", False),
+             ([1, 2, 0, 3], "Порядок 2, 3, 1, 4", True)]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
+    for order, title, should_converge in cases:
+        matrix, rhs = a[order], b[order]
+        strict, radius = describe(matrix)
+        print(f"{title}: строгое диагональное преобладание {bool(strict)}, ρ = {radius:.5f}")
+        for name, initial in (starts[:1] if title == "Исходная" else starts):
+            x, trace, converged = jacobi_metrics(matrix, rhs, initial, 1e-10, 500)
+            print(f"  {name}: {'сошлась' if converged else 'не сошлась'}, шагов {len(trace)-1}; "
+                  f"невязка {trace[-1, 0]:.3g}; изменение {trace[-1, 1]:.3g}")
+            assert converged == should_converge
+            if converged:
+                np.testing.assert_allclose(x, np.linalg.solve(matrix, rhs), atol=1e-9)
+            if name == "нули":
+                trace_plot(axes, trace, title)
+    for axis in axes:
+        axis.legend()
+    fig.savefig(directory / "order.png", dpi=150)
     plt.close(fig)
 
-A = np.array([[1,2,-3,1], [4,-1,1,2], [2,3,1,-1], [1,-2,3,5]])
-b = np.array([5,0,10,3])
-for order in [[0,1,2,3], [1,0,3,2], [1,2,0,3]]:
-    x, r = jacobi(A[order], b[order], max_iter=500)
-    print(order, x)
-    plt.semilogy(r, label=str(order))
-plt.legend()
-plt.xlabel("Шаг")
-plt.ylabel("Невязка")
-plt.savefig("order.png")
-for order in [[1,0,3,2], [1,2,0,3]]:
-    for start in [np.zeros(4), np.ones(4), np.random.default_rng(0).normal(size=4)]:
-        print("Старт", start)
-        jacobi(A[order], b[order], start, max_iter=500)
+
+if __name__ == "__main__":
+    main()

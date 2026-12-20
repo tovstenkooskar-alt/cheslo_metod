@@ -47,9 +47,11 @@ def secant(f, a, b, eps=1e-10):
     return None, rows
 
 
-def compare(f, df, a, b):
+def compare(f, df, a, b, x0=None):
+    if x0 is None:
+        x0 = a
     print("Границы", a, b, f(a), f(b))
-    data = [("Бисекция", bisection(f, a, b)), ("Ньютон", newton(f, df, a)),
+    data = [("Бисекция", bisection(f, a, b)), ("Ньютон", newton(f, df, x0)),
             ("Секущие", secant(f, a, b))]
     for name, (x, rows) in data:
         print(name)
@@ -69,14 +71,29 @@ def g(x):
     return x**3-2*x+2
 
 
-compare(lambda x: x**3-2*x-5, df, 2, 3)
+def f_first(x):
+    return x**3 - 2*x - 5
 
-t = np.linspace(-3, 3, 301)
-plt.plot(t, g(t))
-plt.axhline(0, color="black")
-plt.grid()
-plt.savefig("start.png")
-plt.close()
+
+def plot_function(function, domain, bracket, formula, filename):
+    grid = np.linspace(*domain, 401)
+    fig, axis = plt.subplots(figsize=(8, 4))
+    axis.plot(grid, function(grid), label=formula)
+    axis.axhline(0, color="0.35", linewidth=1)
+    left, right = bracket
+    axis.axvspan(left, right, color="#e1a34b", alpha=0.25, label=f"Отрезок [{left}, {right}]")
+    axis.set(xlabel="x", ylabel="f(x)", xlim=domain)
+    axis.grid(alpha=0.25)
+    axis.legend()
+    fig.tight_layout()
+    fig.savefig(filename, dpi=150)
+    plt.close(fig)
+
+
+plot_function(f_first, (-1, 3), (2, 3), "x³ − 2x − 5", "first-cubic.png")
+compare(f_first, df, 2, 3)
+
+plot_function(g, (-3, 3), (-2, -1), "x³ − 2x + 2", "start.png")
 print("Ньютон из нуля", newton(g, df, 0))
 compare(g, df, -2, -1)
 
@@ -88,10 +105,10 @@ for k in [0.5, 1, 2, 5]:
         return -math.sin(x)-k
 
     if k == 0.5:
-        compare(f, derivative, 0, 2)
+        compare(f, derivative, 0, 2, x0=0.5)
         ref = bisection(f, 0, 2, 1e-15)[0]
         for eps in [1e-4, 1e-8, 1e-12]:
-            x, rows = newton(f, derivative, 0, eps)
+            x, rows = newton(f, derivative, 0.5, eps)
             print("eps, шаги, ошибка", eps, len(rows), abs(x-ref))
-    x, rows = newton(f, derivative, 0)
+    x, rows = newton(f, derivative, 0.5)
     print("k, корень, шаги", k, x, len(rows))

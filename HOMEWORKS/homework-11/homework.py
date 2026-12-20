@@ -24,7 +24,10 @@ def lines(x, y, cases, true, name):
     print("Метод, a, b, R², RMSE")
     for i, (title, w) in enumerate(cases,1):
         a,b = least_squares_linear(x,y,w)
-        assert np.allclose([a,b], np.polyfit(x,y,1,w=np.sqrt(w)))
+        # polyfit взвешивает сами остатки, а не их квадраты.
+        check = np.polyfit(x, y, 1, w=np.sqrt(w))
+        np.testing.assert_allclose([a, b], check, atol=1e-10)
+        print(f"Проверка NumPy ({title}): a={check[0]:.6f}, b={check[1]:.6f}")
         pred = a*x+b
         keep = w > 0
         print(title,a,b,*metrics(y[keep],pred[keep]))
@@ -67,6 +70,7 @@ rng = np.random.default_rng(4)
 x = rng.uniform(-3,3,50)
 y = x**3-2*x*x+x+5+rng.normal(0,2,50)
 polys(x,y,5,[1,3,5])
+print("Точное значение при x=4 без шума: 41")
 
 rng = np.random.default_rng(5)
 x1,x2 = rng.uniform(0,5,(2,100))
