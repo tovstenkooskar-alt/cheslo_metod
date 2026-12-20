@@ -19,6 +19,8 @@ print(b+127, (b+127).dtype)
 
 errors = {}
 for dtype in (np.float32, np.float64):
+    deviation = float(dtype(0.1)) - 0.1
+    print("3. Разность с float Python:", repr(deviation), f"{deviation:.20e}")
     difference = abs(Decimal.from_float(float(dtype(0.1))) - Decimal("0.1"))
     errors[dtype] = difference
     print(3, dtype.__name__, f"{difference:.20e}")
@@ -71,7 +73,7 @@ print(A)
 
 A = np.arange(6).reshape(2, 3)
 B = np.arange(6).reshape(3, 2)
-print(9, A @ B)
+print(9, "A @ B", A @ B, "A.T @ B.T", A.T @ B.T, "A * A", A * A)
 try:
     A * B
 except ValueError:
@@ -110,8 +112,8 @@ print(12, a, c, "срез делит память:", np.shares_memory(a, b),
 
 
 a = np.random.default_rng(0).normal(size=20)
-print(13, "положительные:", a[a > 0])
-print("Между −1 и 1:", a[(a > -1) & (a < 1)])
+print(13, "положительные:", (a > 0).sum(), a[a > 0])
+print("Между −1 и 1:", (np.abs(a) < 1).sum(), a[(a > -1) & (a < 1)])
 print("Индексы 0, 5, 10, 15:", a[[0, 5, 10, 15]])
 print("Выбросы:", a[np.abs(a) > 2])
 nonnegative = a.copy()

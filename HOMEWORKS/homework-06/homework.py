@@ -1,9 +1,21 @@
+from pathlib import Path
+import numpy as np
 import math
 import matplotlib.pyplot as plt
-import numpy as np
+
+
+def picture(filename):
+    folder = Path(__file__).resolve().parent / "img"
+    folder.mkdir(exist_ok=True)
+    return folder / filename
 
 
 def bisection(f, a, b, eps=1e-10, max_iter=200):
+    if eps <= 0 or a >= b:
+        raise ValueError("Нужны a < b и положительная точность")
+    for endpoint in (a, b):
+        if f(endpoint) == 0:
+            return endpoint, [(0, a, b, endpoint, 0, b-a)]
     if f(a)*f(b) > 0:
         raise ValueError("Нет смены знака")
     journal = []
@@ -27,11 +39,13 @@ print("1.", f(2), f(3))
 x, rows = bisection(f, 2, 3, 1e-6)
 print("k a b c f(c) b-a")
 for row in rows:
-    print(*row)
+    print(row[0], *(f"{v:.12g}" for v in row[1:]))
 print("Шагов и оценка", rows[-1][0], math.ceil(math.log2(1e6)))
 if abs(f(x)) >= 1e-6:
     x, extra = bisection(f, rows[-1][1], rows[-1][2], 1e-8)
     print("Дополнительных делений", len(extra)-1)
+    for k, a, b, c, value, width in extra[1:]:
+        print(rows[-1][0]+k, a, b, c, value, width)
 print(x, abs(f(x)))
 assert abs(f(x)) < 1e-6
 
@@ -65,5 +79,6 @@ for eps in values:
 plt.semilogx(values, steps, "o-")
 plt.xlabel("Точность")
 plt.ylabel("Деления")
-plt.grid()
-plt.savefig("steps.png")
+plt.grid(alpha=0.25)
+plt.tight_layout()
+plt.savefig(picture("steps.png"))

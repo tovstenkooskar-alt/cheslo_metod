@@ -1,5 +1,12 @@
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+
+
+def picture(filename):
+    folder = Path(__file__).resolve().parent / "img"
+    folder.mkdir(exist_ok=True)
+    return folder / filename
 
 
 def least_squares_linear(x, y, w):
@@ -19,8 +26,8 @@ def lines(x, y, cases, true, name):
     fig, ax = plt.subplots(1,3,figsize=(14,4))
     t = np.linspace(0,10)
     ax[0].plot(t,true[0]*t+true[1],"k--",label="Истина")
-    ax[0].scatter(x[:10],y[:10])
-    ax[0].scatter(x[10:],y[10:],marker="x")
+    ax[0].scatter(x[:10],y[:10],label="σ = 0,5")
+    ax[0].scatter(x[10:],y[10:],marker="x",label="σ = 3")
     print("Метод, a, b, R², RMSE")
     for i, (title, w) in enumerate(cases,1):
         a,b = least_squares_linear(x,y,w)
@@ -35,8 +42,9 @@ def lines(x, y, cases, true, name):
         ax[i].scatter(x[keep],(y-pred)[keep])
         ax[i].axhline(0,color="black")
         ax[i].set_title("Остатки. "+title)
-    ax[0].legend()
-    fig.savefig(name+".png")
+    ax[0].legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(picture(name+".png"))
     plt.close(fig)
 
 
@@ -57,7 +65,7 @@ def polys(x,y,n,show):
             a.set_title(f"Остатки, степень {d}")
     ax[0].legend()
     fig.tight_layout()
-    fig.savefig("polys.png")
+    fig.savefig(picture("polys.png"))
     plt.close(fig)
 
 rng = np.random.default_rng(3)
@@ -91,4 +99,4 @@ ax[1].scatter(pred,y-pred)
 ax[1].axhline(0,color="black")
 ax[1].set(xlabel="Прогноз",ylabel="Остаток")
 fig.tight_layout()
-fig.savefig("regression.png")
+fig.savefig(picture("regression.png"))

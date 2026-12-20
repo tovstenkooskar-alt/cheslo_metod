@@ -1,9 +1,21 @@
+from pathlib import Path
+import numpy as np
 import math
 import matplotlib.pyplot as plt
-import numpy as np
+
+
+def picture(filename):
+    folder = Path(__file__).resolve().parent / "img"
+    folder.mkdir(exist_ok=True)
+    return folder / filename
 
 
 def bisection(f, a, b, eps=1e-10, max_iter=200):
+    if eps <= 0 or a >= b:
+        raise ValueError("Нужны a < b и положительная точность")
+    for endpoint in (a, b):
+        if f(endpoint) == 0:
+            return endpoint, [(0, a, b, endpoint, 0, b-a)]
     if f(a)*f(b) > 0:
         raise ValueError("Нет смены знака")
     journal = []
@@ -54,9 +66,12 @@ def compare(f, df, a, b, x0=None):
     data = [("Бисекция", bisection(f, a, b)), ("Ньютон", newton(f, df, x0)),
             ("Секущие", secant(f, a, b))]
     for name, (x, rows) in data:
-        print(name)
+        columns = {"Ньютон": "k x f(x) f'(x) шаг", "Секущие": "k a b x f(x)",
+                   "Бисекция": "k a b c f(c) длина"}
+        print(name, columns[name])
         for row in rows:
-            print(*row)
+            print(row[0], *(f"{v:.12g}" for v in row[1:]))
+    assert max(x for _, (x, _) in data) - min(x for _, (x, _) in data) <= 1e-10
     print("Метод, корень, шаги")
     for name, (x, rows) in data:
         print(name, x, len(rows) - int(name == "Бисекция"))
@@ -86,7 +101,7 @@ def plot_function(function, domain, bracket, formula, filename):
     axis.grid(alpha=0.25)
     axis.legend()
     fig.tight_layout()
-    fig.savefig(filename, dpi=150)
+    fig.savefig(picture(filename), dpi=150)
     plt.close(fig)
 
 

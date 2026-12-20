@@ -1,9 +1,16 @@
+from pathlib import Path
+import numpy as np
 import math
 import matplotlib.pyplot as plt
-import numpy as np
 
 
-def bisection(f, a, b, eps=1e-10, max_iter=200):
+def picture(filename):
+    folder = Path(__file__).resolve().parent / "img"
+    folder.mkdir(exist_ok=True)
+    return folder / filename
+
+
+def bisection(f, a, b, eps=1e-12, max_iter=200):
     if f(a)*f(b) > 0:
         raise ValueError("Нет смены знака")
     journal = []
@@ -19,7 +26,7 @@ def bisection(f, a, b, eps=1e-10, max_iter=200):
     raise RuntimeError("Превышено число шагов")
 
 
-def newton(f, df, x, eps=1e-10):
+def newton(f, df, x, eps=1e-12):
     rows = []
     for i in range(100):
         if df(x) == 0:
@@ -34,7 +41,7 @@ def newton(f, df, x, eps=1e-10):
     return None, rows
 
 
-def secant(f, a, b, eps=1e-10):
+def secant(f, a, b, eps=1e-12):
     rows = []
     for i in range(100):
         if f(b) == f(a):
@@ -47,12 +54,16 @@ def secant(f, a, b, eps=1e-10):
     return None, rows
 
 
-def compare(f, df, a, b):
+def compare(f, df, a, b, x0=None):
+    if x0 is None:
+        x0 = a
     print("Границы", a, b, f(a), f(b))
-    data = [("Бисекция", bisection(f, a, b)), ("Ньютон", newton(f, df, b if a > 1 else a)),
+    data = [("Бисекция", bisection(f, a, b)), ("Ньютон", newton(f, df, x0)),
             ("Секущие", secant(f, a, b))]
     for name, (x, rows) in data:
-        print(name)
+        columns = {"Ньютон": "k x f(x) f'(x) шаг", "Секущие": "k a b x f(x)",
+                   "Бисекция": "k a b c f(c) длина"}
+        print(name, columns[name])
         for row in rows:
             print(*row)
     print("Метод, корень, шаги")
@@ -69,34 +80,40 @@ def g(x):
     return x**3-2*x+2
 
 
-t = np.linspace(-3, 3, 301)
-plt.plot(t, g(t))
-plt.axhline(0, color="black")
-plt.grid()
-plt.savefig("start.png")
-plt.close()
+def plot_function(function, domain, bracket, formula, filename):
+    grid = np.linspace(*domain, 401)
+    fig, axis = plt.subplots(figsize=(8, 4))
+    axis.plot(grid, function(grid), label=formula)
+    axis.axhline(0, color="0.35", linewidth=1)
+    left, right = bracket
+    axis.axvspan(left, right, color="#e1a34b", alpha=0.25, label=f"Отрезок [{left}, {right}]")
+    axis.set(xlabel="x", ylabel="f(x)", xlim=domain)
+    axis.grid(alpha=0.25)
+    axis.legend()
+    fig.tight_layout()
+    fig.savefig(picture(filename), dpi=150)
+    plt.close(fig)
+
+
+examples = [
+    ("x³ − x − 1", lambda t: t**3-t-1, lambda t: 3*t*t-1, 1.5, (1, 1.5)),
+    ("exp(x) − x − 2", lambda t: math.exp(t)-t-2, lambda t: math.exp(t)-1, 1, (0.5, 1.5)),
+    ("sin(x) − 0.5x", lambda t: math.sin(t)-0.5*t, lambda t: math.cos(t)-0.5, 2, None),
+]
+for label, function, derivative, start, pair in examples:
+    print(label)
+    trials = [("Ньютон", newton(function, derivative, start, 1e-12))]
+    if pair:
+        trials.append(("Секущие", secant(function, *pair, eps=1e-12)))
+    if function == examples[0][1]:
+        trials.append(("Бисекция", bisection(function, 1, 2, 1e-12)))
+    for method, (root, journal) in trials:
+        assert root is not None and abs(function(root)) < 1e-11
+        for row in journal:
+            print(row[0], *(f"{float(v):.11g}" for v in row[1:]))
+        steps = len(journal) - int(method == "Бисекция")
+        print(f"{method}: x = {root:.12f}, шагов = {steps}")
+
+plot_function(g, (-3, 3), (-2, -1), "x³ − 2x + 2", "start.png")
 print("Ньютон из нуля", newton(g, df, 0))
 compare(g, df, -2, -1)
-
-print("k = 1, минимум", math.exp(0))
-print("k = e, f(1) и производная", math.exp(1)-math.e, math.exp(1)-math.e)
-for k in [3, 5]:
-    def f(x):
-        return math.exp(x)-k*x
-
-    def derivative(x):
-        return math.exp(x)-k
-
-    compare(f, derivative, 0, 1)
-    if k == 3:
-        compare(f, derivative, 1.5, 2)
-    else:
-        compare(f, derivative, 2, 3)
-
-ks = np.arange(math.e+0.1, 10, 0.1)
-for a, b in [(0, 1), (1, 5)]:
-    roots = [bisection(lambda x: math.exp(x)-k*x, a, b)[0] for k in ks]
-    plt.plot(np.r_[math.e, ks], [1]+roots)
-plt.xlabel("k")
-plt.ylabel("Корни")
-plt.savefig("branches.png")

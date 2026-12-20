@@ -1,5 +1,12 @@
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+
+
+def picture(filename):
+    folder = Path(__file__).resolve().parent / "img"
+    folder.mkdir(exist_ok=True)
+    return folder / filename
 
 
 def linear_interp(x, y, t):
@@ -41,16 +48,19 @@ def compare(x, y, points, f, name):
         print(f"Максимумы в заданных точках: {err_linear:.6g}, {err_lagrange:.6g}; отношение: {ratio}")
     else:
         plt.scatter(12, 23.1, marker="*", label="Измерение")
-        for fn in [linear_interp, lagrange]:
+        for fn, method in [(linear_interp, "Линейная"), (lagrange, "Лагранж")]:
             v = fn(x, y, 12)
             error = abs(v - 23.1)
             print(f"{fn.__name__}: {v:.4f} °C, ошибка {error:.4f} °C ({100 * error / 23.1:.4f} %)")
-            plt.scatter(12, v)
+            plt.scatter(12, v, marker="D", label=f"{method}, 12 ч", zorder=5)
     plt.plot(s, linear_interp(x,y,s), label="Линейная")
     plt.plot(s, lagrange(x,y,s), label="Лагранж")
     plt.scatter(x, y, color="black", label="Узлы")
-    plt.legend()
-    plt.savefig(name+".png")
+    plt.xlabel("x" if f else "Час")
+    plt.ylabel("f(x)" if f else "Температура, °C")
+    plt.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(picture(name+".png"))
     plt.close()
 
 compare(np.arange(0,3.1,0.5), np.array([1,1.649,2.718,4.482,7.389,12.182,20.086]),

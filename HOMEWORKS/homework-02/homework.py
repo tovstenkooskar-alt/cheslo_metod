@@ -125,6 +125,8 @@ def experiments():
     rounded = 100 * float(Decimal("3.14159"))
     for label, estimate in (("5 членов ряда", series), ("π ≈ 3.14159", rounded)):
         print(f"{label}: {estimate:.8f}; ошибка {abs(estimate-actual):.8f}")
+    print(f"Относительные ошибки: {percent(series, 100*mp.pi):.6g}% и "
+          f"{percent(rounded, 100*mp.pi):.6g}%")
     print(f"Оценки равны: {series == rounded}; эталон {actual:.8f}")
 
     heading(13, "Повторяемость случайной выборки")
@@ -145,7 +147,7 @@ def experiments():
 
     heading(14, "Большие, субнормальные значения и бесконечности")
     for value in (1e300, 1e-300, 0.0, math.ulp(0.0), math.inf, math.nan):
-        print(f"{value:g}: sum={sum(repeat(value, 10)):g}; fsum={math.fsum(repeat(value, 10)):g}")
+        print(f"{value:g}: цикл={naive_sum(repeat(value, 10)):g}; sum={sum(repeat(value, 10)):g}; fsum={math.fsum(repeat(value, 10)):g}")
     opposite = (math.inf, -math.inf)
     try:
         combined = math.fsum(opposite)
