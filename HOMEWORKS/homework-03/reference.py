@@ -1,13 +1,8 @@
-"""Отличия примера ДЗ №3 о погрешностях и суммировании.
-
-В примере №3 — это не NumPy. Исходное ДЗ №1 уже решает задачи №1–8,
-10–13 из примера. Здесь отдельно воспроизведены сортировка в №1,
-контрольный случай из единиц в №12 и сравнение sum/цикла в №13.
-В примере нет №9, а второй заголовок №12 относится к №13.
-"""
+"""Погрешности, округление и суммирование: задачи ДЗ №3 из примера."""
 
 import itertools
 import math
+from decimal import Decimal
 
 
 def naive_sum(values):
@@ -34,9 +29,62 @@ def rank_approximations():
             print(f"{name:<16} Δ={absolute:.8g}  δ={relative:.8g}%")
 
 
+def show_remaining_error_cases():
+    print("\n2. Сравнение измерений моста и болта")
+    for title, measured, exact, unit in (
+        ("мост", 1247, 1250, "м"),
+        ("болт", 9.7, 10.0, "мм"),
+    ):
+        delta = abs(measured - exact)
+        print(f"{title}: Δ={delta:g} {unit}, δ={100 * delta / abs(exact):g}%")
+
+    print("\n3. Относительная погрешность как доля")
+    for estimate, truth in ((3.14, math.pi), (2.718, math.e), (9.8, 9.81), (0.333, 1/3), (5, 0)):
+        ratio = abs(estimate - truth) / abs(truth) if truth else math.inf
+        print(f"{estimate:g} и {truth:.8g}: {ratio:.8g}")
+
+    print("\n4. Границы истинного значения")
+    estimate, bound = 47.3, 0.001
+    print(f"[{estimate / (1 + bound):.8f}, {estimate / (1 - bound):.8f}]")
+
+    print("\n5. Граница точности датчиков")
+    print(f"Датчик с относительной ошибкой точнее при |T| < {0.3 / 0.005:g} °C")
+
+    print("\n6. Значащие цифры без неоднозначных конечных нулей")
+    for raw in ("0.004520", "1200", "1.200", "10.03", "0.03050", "250000"):
+        decimal = Decimal(raw)
+        if "." not in raw:
+            decimal = decimal.normalize()
+        print(f"{raw}: {len(decimal.as_tuple().digits)} цифр, {decimal:E}")
+
+    print("\n7. Округление показания до разряда погрешности")
+    print(f"{round(4.738291, 2):.2f} ± 0.02")
+
+    print("\n8. Округление к чётному")
+    for value in (0.5, 1.5, 2.5, 3.5, -0.5, -1.5, -2.5):
+        print(f"{value:g} -> {round(value)}")
+    count = 10**6
+    half_values = (0.5, 1.5)
+    print("Сдвиг вверх:", count / 2)
+    print("Сдвиг к чётному на сбалансированной выборке:",
+          (count / 2) * sum(round(v) - v for v in half_values))
+
+    print("\n10. Сравнение двоичных приближений")
+    value = 0.1 + 0.2
+    delta = abs(value - 0.3)
+    print(repr(value), value == 0.3, math.isclose(value, 0.3), delta, 100 * delta / 0.3)
+
+    print("\n11. Потеря точности при вычитании")
+    print(f"(1 + 10⁻¹⁵) − 1 = {(1 + 1e-15) - 1:.16g}")
+    b = 10**8
+    radical = math.sqrt(b*b - 4)
+    print(f"Малый по модулю корень: напрямую {(radical - b) / 2:.16g}, устойчиво {-2 / (b + radical):.16g}")
+
+
 def main():
     print("1. Два порядка сравнения")
     rank_approximations()
+    show_remaining_error_cases()
 
     methods = (naive_sum, sum, math.fsum)
     count = 10**6
