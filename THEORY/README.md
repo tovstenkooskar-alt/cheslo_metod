@@ -1,6 +1,6 @@
 # Материалы курса
 
-[↑ Главная](../README.md) · [Репозиторий преподавателя](https://github.com/yaroslavrychikin-crypto/chisl-metod)
+[Репозиторий преподавателя](https://github.com/yaroslavrychikin-crypto/chisl-metod)
 
 ## Запуск
 
