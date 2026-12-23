@@ -24,7 +24,7 @@ def jacobi_metrics(a, b, start, tolerance, limit):
         x = update
         if residual < tolerance and step < tolerance:
             return x, np.asarray(records), True
-        if not np.isfinite(residual) or residual > 1e50:
+        if not np.isfinite(residual) or residual > 1e140:
             break
     return x, np.asarray(records), False
 
@@ -45,7 +45,8 @@ def trace_plot(axes, trace, label):
 
 
 def main():
-    directory = Path(__file__).resolve().parent
+    directory = Path(__file__).resolve().parent / "img"
+    directory.mkdir(exist_ok=True)
     print("Задача 1. Задача Пуассона на двух сетках")
     for n in (20, 50):
         h = 1 / (n + 1)
@@ -54,7 +55,8 @@ def main():
         expected = points * (1 - points) / 2
         x, trace, converged = jacobi_metrics(a, np.ones(n), np.zeros(n), 1e-8, 20000)
         err = np.max(np.abs(x - expected))
-        _, radius = describe(a)
+        strict, radius = describe(a)
+        print(f"Строгое преобладание во всех строках: {bool(strict)}")
         assert converged and err < 1e-8
         print(f"n={n}: итерации {len(trace) - 1}; ρ = {radius:.6f}; ошибка {err:.3g}")
         print(f"Невязка {trace[-1, 0]:.3g}; изменение решения {trace[-1, 1]:.3g}")
@@ -62,6 +64,7 @@ def main():
         fig, axes = plt.subplots(1, 3, figsize=(12, 4), constrained_layout=True)
         axes[0].plot(points, expected, label="Точное решение")
         axes[0].scatter(points, x, s=12, label="Якоби")
+        axes[0].set(xlabel="x", ylabel="u(x)", title=f"Сетка из {n} узлов")
         axes[0].legend()
         trace_plot(axes[1:], trace, f"n={n}")
         fig.savefig(directory / f"grid{n}.png", dpi=150)
@@ -79,6 +82,8 @@ def main():
     for order, title, should_converge in cases:
         matrix, rhs = a[order], b[order]
         strict, radius = describe(matrix)
+        diag = np.abs(matrix.diagonal())
+        print("|aᵢᵢ| и сумма остальных:", diag, np.abs(matrix).sum(axis=1)-diag)
         print(f"{title}: строгое диагональное преобладание {bool(strict)}, ρ = {radius:.5f}")
         for name, initial in (starts[:1] if title == "Исходная" else starts):
             x, trace, converged = jacobi_metrics(matrix, rhs, initial, 1e-10, 500)

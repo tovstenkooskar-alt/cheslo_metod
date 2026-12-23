@@ -1,4 +1,4 @@
-"""Погрешности, округление и суммирование: задачи ДЗ №3 из примера."""
+"""Погрешности, округление и суммирование: ДЗ №3."""
 
 import itertools
 import math
@@ -10,6 +10,10 @@ def naive_sum(values):
     for value in values:
         total += value
     return total
+
+
+def relative_error(approx, exact):
+    return abs(approx - exact) / abs(exact) if exact else math.inf
 
 
 def rank_approximations():
@@ -40,7 +44,7 @@ def show_remaining_error_cases():
 
     print("\n3. Относительная погрешность как доля")
     for estimate, truth in ((3.14, math.pi), (2.718, math.e), (9.8, 9.81), (0.333, 1/3), (5, 0)):
-        ratio = abs(estimate - truth) / abs(truth) if truth else math.inf
+        ratio = relative_error(estimate, truth)
         print(f"{estimate:g} и {truth:.8g}: {ratio:.8g}")
 
     print("\n4. Границы истинного значения")
@@ -76,6 +80,7 @@ def show_remaining_error_cases():
 
     print("\n11. Потеря точности при вычитании")
     print(f"(1 + 10⁻¹⁵) − 1 = {(1 + 1e-15) - 1:.16g}")
+    print("Относительная ошибка, %:", 100 * relative_error((1 + 1e-15) - 1, 1e-15))
     b = 10**8
     radical = math.sqrt(b*b - 4)
     print(f"Малый по модулю корень: напрямую {(radical - b) / 2:.16g}, устойчиво {-2 / (b + radical):.16g}")
@@ -91,7 +96,7 @@ def main():
     print("\n12. Контроль: миллион единиц")
     for method in methods:
         total = method(itertools.repeat(1.0, count))
-        print(f"{method.__name__}: {total:g}, ошибка {abs(total - count):g}")
+        print(f"{method.__name__}: {total:g}, Δ={abs(total - count):g}, δ={100 * relative_error(total, count):g}%")
         assert total == count
 
     print("\n13. Малые и большие слагаемые")

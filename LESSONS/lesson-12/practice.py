@@ -1,5 +1,12 @@
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+
+
+def picture(filename):
+    folder = Path(__file__).resolve().parent / "img"
+    folder.mkdir(exist_ok=True)
+    return folder / filename
 
 
 def least_squares_linear(x, y, w):
@@ -34,36 +41,13 @@ def lines(x, y, cases, true, name):
         ax[i].axhline(0,color="black")
         ax[i].set_title("Остатки. "+title)
     ax[0].legend()
-    fig.savefig(name+".png")
-    plt.close(fig)
-
-
-def polys(x,y,n,show):
-    t = np.linspace(x.min(),x.max(),300)
-    fig, ax = plt.subplots(2,2,figsize=(11,7))
-    ax = ax.flat
-    ax[0].scatter(x,y)
-    print("Степень, коэффициенты, R², RMSE, прогноз при x=4")
-    for d in range(1,n+1):
-        p = np.poly1d(np.polyfit(x,y,d))
-        print(d,p.c,*metrics(y,p(x)),p(4))
-        ax[0].plot(t,p(t),label=str(d))
-        if d in show:
-            a = ax[show.index(d)+1]
-            a.scatter(x,y-p(x))
-            a.axhline(0,color="black")
-            a.set_title(f"Остатки, степень {d}")
-    ax[0].legend()
     fig.tight_layout()
-    fig.savefig("polys.png")
+    fig.savefig(picture(name+".png"))
     plt.close(fig)
+
 
 rng = np.random.default_rng(0)
 x = rng.uniform(0,10,30)
 y = 3*x+2+rng.normal(0,1.5,30)
 y[14] += 20
 lines(x,y,[("С выбросом", np.ones(30)), ("Без выброса", (np.arange(30)!=14).astype(float))], (3,2), "outlier")
-rng = np.random.default_rng(1)
-x = rng.uniform(-5,5,40)
-y = 0.5*x*x+x+3+rng.normal(size=40)
-polys(x,y,3,[1,2,3])
